@@ -31,6 +31,11 @@ page_head('Mi espacio · ' . site_title(), ['pwa' => true]);
         Sacar foto
     </label>
     <input type="file" id="file" accept="image/*" capture="environment" hidden>
+    <label class="big gallery" for="fileGal">
+        <span class="ico">🖼</span>
+        Elegir fotos del teléfono
+    </label>
+    <input type="file" id="fileGal" accept="image/*" multiple hidden>
     <a class="big play" href="games.php?u=<?= $uid ?>"><span class="ico">🎮</span>Jugar</a>
     <a class="big play story" href="cuentos.php?u=<?= $uid ?>"><span class="ico">📖</span>Mis cuentos</a>
 
@@ -44,6 +49,7 @@ page_head('Mi espacio · ' . site_title(), ['pwa' => true]);
 
 <!-- nueva foto -->
 <dialog id="newDlg">
+    <p class="count" id="newCount" style="text-align:center;margin:0 0 8px" hidden></p>
     <img class="preview" id="newImg" alt="">
     <div class="row">
         <input type="text" id="newTitle" placeholder="¿Cómo se llama?" maxlength="120" autocomplete="off">
@@ -77,8 +83,10 @@ page_head('Mi espacio · ' . site_title(), ['pwa' => true]);
     </div>
     <div class="row">
         <button class="btn sea small" id="editSave">Guardar</button>
-        <label class="btn ghost small" for="editFile">📷 Otra foto</label>
+        <label class="btn ghost small" for="editFile">📷 Sacar otra</label>
         <input type="file" id="editFile" accept="image/*" capture="environment" hidden>
+        <label class="btn ghost small" for="editFileGal">🖼 Del teléfono</label>
+        <input type="file" id="editFileGal" accept="image/*" hidden>
     </div>
     <div class="row end">
         <button class="btn danger small" id="editTrash">🗑 Borrar</button>

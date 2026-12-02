@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'settings':
                 set_setting('title', clean((string)($_POST['title'] ?? ''), 60));
                 set_setting('public', isset($_POST['public']) ? '1' : '0');
-                set_flash('Ajustes guardados.');
+                set_flash(write_manifest() ? 'Ajustes guardados.' : '⚠️ Ajustes guardados, pero no se pudo actualizar el nombre de la app instalable (manifest.txt no se puede escribir).');
                 $anchor = '#ajustes';
                 break;
 

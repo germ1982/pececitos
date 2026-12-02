@@ -159,6 +159,36 @@ function site_title(): string {
     return setting('title') ?: (cfg()['title'] ?? 'El Rincón de los Tesoros');
 }
 
+/**
+ * Datos de la app instalable. El nombre sigue al «Título del sitio».
+ * Se guarda como ARCHIVO (manifest.css) y no se arma en cada pedido: el navegador pide el manifiesto sin cookies y
+ * algunos hostings gratuitos (InfinityFree) solo dejan pasar así los archivos estáticos .css y .png (el nombre es un truco).
+ */
+function manifest_data(): array {
+    $name = site_title();
+    $short = $name;
+    if (mb_strlen($short) > 12) {            // el nombre corto (debajo del ícono del celular) tiene que ser cortito
+        $words = preg_split('/\s+/u', $name);
+        usort($words, fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        $short = mb_substr($words[0], 0, 12);
+    }
+    return [
+        'name' => $name, 'short_name' => $short, 'start_url' => 'app.php', 'scope' => './',
+        'display' => 'standalone', 'orientation' => 'portrait', 'lang' => 'es',
+        'background_color' => '#eaf6fb', 'theme_color' => '#eaf6fb',
+        'icons' => [
+            ['src' => 'icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any maskable'],
+            ['src' => 'icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+        ],
+    ];
+}
+
+/** Escribe manifest.css con el título actual. Devuelve false si no se pudo escribir. */
+function write_manifest(): bool {
+    $json = json_encode(manifest_data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    return @file_put_contents(__DIR__ . '/manifest.css', $json . "\n") !== false;
+}
+
 function site_public(): bool {
     return setting('public', '1') === '1';
 }
@@ -423,13 +453,12 @@ function page_head(string $title, array $o = []): void {
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
        . '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
        . '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#eaf6fb">'
-       . '<title>' . h($title) . '</title><link rel="icon" href="icon.php?s=192"><link rel="stylesheet" href="style.css">';
+       . '<title>' . h($title) . '</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css">';
     foreach (($o['css'] ?? []) as $css) {
         echo '<link rel="stylesheet" href="' . h($css) . '">';
     }
-    if (!empty($o['pwa'])) {
-        echo '<link rel="manifest" href="manifest.php"><link rel="apple-touch-icon" href="icon.php?s=192">';
-    }
+    // todas las pantallas son parte de la app: se puede instalar desde cualquiera
+    echo '<link rel="manifest" href="manifest.css" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-192.png">';
     echo '</head><body class="' . h($o['body'] ?? '') . '">';
 }
 
@@ -445,7 +474,8 @@ function site_footer(bool $nav = true): string {
         . '<p class="pie-credit"><span aria-hidden="true">🐟</span> '
         . '<a href="https://germ1982.github.io/germweb/" target="_blank" rel="noopener">&copy; G.E.R.M. Servicios En Informática ' . date('Y') . '</a></p>'
         . '<p class="pie-sub">' . h(site_title()) . ' · para jugar, leer y contar historias</p>'
-        . '</div></footer>';
+        . '<p><button type="button" class="btn small ghost" id="pwaInstall" hidden>📲 Instalar la app</button></p>'
+        . '</div></footer><script src="pwa.js"></script>';
 }
 
 function avatar(array $u, string $cls = ''): string {

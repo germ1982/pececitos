@@ -4,3 +4,11 @@ Options -Indexes
 <FilesMatch "^(config|lib)\.php$">
     Require all denied
 </FilesMatch>
+
+# App instalable: el navegador pide el manifiesto y los íconos SIN cookies, y algunos hostings gratuitos
+# (InfinityFree) responden a eso con una pantalla de verificación, salvo que sean archivos estáticos
+# .css o .png. Por eso el manifiesto es un archivo que se llama manifest.css (aunque adentro es JSON; lo
+# escribe write_manifest() en lib.php cada vez que se guardan los ajustes) y los íconos son .png reales.
+<Files "manifest.css">
+    ForceType application/manifest+json
+</Files>

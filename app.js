@@ -156,26 +156,44 @@ async function flush() {
     await load();
 }
 
-/* ---------- nueva foto ---------- */
+/* ---------- nueva foto: sacarla con la cámara, o elegir una o varias del teléfono ---------- */
 let newBlob = null, newUrl = null;
+let waiting = [], total = 0;         // fotos elegidas que todavía no se guardaron
 
-$('#file').addEventListener('change', async e => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    try {
-        newBlob = await shrink(f);
-    } catch (err) { toast('No pude leer esa foto'); return; }
-    if (newUrl) URL.revokeObjectURL(newUrl);
-    newUrl = URL.createObjectURL(newBlob);
-    $('#newImg').src = newUrl;
-    $('#newTitle').value = '';
-    const c = colById(currentCol);
-    $('#newSave').textContent = 'Guardar ' + (c ? c.icon : '');
-    $('#newDlg').showModal();
-});
+function pickFiles(input) {
+    const files = [...input.files];
+    input.value = '';
+    if (!files.length) return;
+    waiting = files; total = files.length;
+    nextPhoto();
+}
 
-$('#newCancel').addEventListener('click', () => { $('#newDlg').close(); newBlob = null; });
+/** Muestra la próxima foto de la tanda para ponerle nombre (de a una, para que no sea un lío). */
+async function nextPhoto() {
+    while (waiting.length) {
+        const f = waiting.shift();
+        try {
+            newBlob = await shrink(f);
+        } catch (err) { toast('No pude leer una de las fotos'); continue; }
+        if (newUrl) URL.revokeObjectURL(newUrl);
+        newUrl = URL.createObjectURL(newBlob);
+        $('#newImg').src = newUrl;
+        $('#newTitle').value = '';
+        const c = colById(currentCol);
+        $('#newSave').textContent = 'Guardar ' + (c ? c.icon : '');
+        $('#newCount').hidden = total < 2;
+        $('#newCount').textContent = 'Foto ' + (total - waiting.length) + ' de ' + total;
+        $('#newCancel').textContent = total > 1 ? 'Saltar' : 'Cancelar';
+        $('#newDlg').showModal();
+        return;
+    }
+}
+
+$('#file').addEventListener('change', e => pickFiles(e.target));
+$('#fileGal').addEventListener('change', e => pickFiles(e.target));
+
+$('#newCancel').addEventListener('click', () => { $('#newDlg').close(); newBlob = null; nextPhoto(); });
+$('#newDlg').addEventListener('cancel', () => { waiting = []; newBlob = null; });   // con la tecla Esc se corta toda la tanda
 
 $('#newSave').addEventListener('click', async () => {
     if (!newBlob) return;
@@ -187,6 +205,7 @@ $('#newSave').addEventListener('click', async () => {
     pending = (await qAll()).sort((a, b) => b.at - a.at);
     render();
     flush();
+    nextPhoto();                 // si eligió varias, sigue con la próxima
 });
 
 /* ---------- editar una foto ---------- */
@@ -255,9 +274,9 @@ $('#editSave').addEventListener('click', async () => {
     } catch (e) { toast('No se pudo guardar'); }
 });
 
-$('#editFile').addEventListener('change', async e => {
-    const f = e.target.files[0];
-    e.target.value = '';
+async function replacePhoto(input) {
+    const f = input.files[0];
+    input.value = '';
     if (!f || !current || needOnline()) return;
     try {
         await post({ action: 'photo', id: current.id }, await shrink(f));
@@ -265,7 +284,9 @@ $('#editFile').addEventListener('change', async e => {
         toast('<span class="swim">🐟</span> ¡Foto nueva!');
         load();
     } catch (err) { toast('No se pudo cambiar la foto'); }
-});
+}
+$('#editFile').addEventListener('change', e => replacePhoto(e.target));
+$('#editFileGal').addEventListener('change', e => replacePhoto(e.target));
 
 $('#editTrash').addEventListener('click', async () => {
     if (!current || needOnline()) return;

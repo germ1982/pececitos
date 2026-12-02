@@ -174,8 +174,17 @@ Las fotos no se suben (error al guardar)
    Verificá que la carpeta data/ del hosting se pueda escribir (permisos 755 o
    775) y que PHP tenga gd.
 
-No aparece "Instalar app"
-   Falta HTTPS (paso 1.2) o hay que abrir primero app.php.
+No aparece "Instalar app" (o el botón «📲 Instalar la app» del pie)
+   - Falta HTTPS (paso 1.2).
+   - InfinityFree frena con una pantalla de verificación los pedidos SIN cookies a archivos .php, .js, .json, .ico,
+     .txt…, y el navegador pide el manifiesto y los íconos sin cookies. Por eso el manifiesto se llama
+     manifest.css (adentro es JSON; el nombre es un truco para que el hosting lo deje pasar) y los íconos son
+     archivos .png reales (icon-192.png, icon-512.png). NO los renombres ni los cambies por .php o .json.
+   - manifest.css lo escribe el sitio cada vez que se guardan los Ajustes (así el nombre de la app sigue al
+     título). Si el hosting no deja escribir, el panel avisa.
+   - Para comprobarlo: abrí en el navegador https://tu-sitio/manifest.css y https://tu-sitio/icon-192.png;
+     tienen que verse el texto JSON y la imagen (no una página de verificación).
+   - Después de cambiar algo de esto, en el celular cerrá la pestaña de Chrome y abrila de nuevo.
 
 Corrí "deploy/publicar.php" y se abrió el archivo en el editor
    Falta "php" adelante:  php deploy/publicar.php

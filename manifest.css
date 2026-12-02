@@ -1,0 +1,25 @@
+{
+    "name": "El Rincón de los Tesoros",
+    "short_name": "Tesoros",
+    "start_url": "app.php",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "lang": "es",
+    "background_color": "#eaf6fb",
+    "theme_color": "#eaf6fb",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
