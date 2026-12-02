@@ -2,7 +2,7 @@
 /* Instalar como app: registra el service worker y muestra el botón «Instalar la app» cuando el navegador lo permite. */
 (() => {
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.css').catch(() => { }));
     }
     const btn = document.getElementById('pwaInstall');
     let offer = null;

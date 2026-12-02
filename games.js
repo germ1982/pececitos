@@ -949,5 +949,5 @@ async function init() {
     buildScope();
     applyScope(0);
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.css').catch(() => {});
 init();

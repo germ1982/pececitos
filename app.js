@@ -449,5 +449,5 @@ if (SR) {
 /* ---------- arranque ---------- */
 window.addEventListener('online', flush);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.css').catch(() => {});
 load().then(() => { flush(); if (location.hash === '#presentacion') openProfile(); });

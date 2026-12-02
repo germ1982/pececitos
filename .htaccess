@@ -12,3 +12,8 @@ Options -Indexes
 <Files "manifest.css">
     ForceType application/manifest+json
 </Files>
+
+# El service worker, por lo mismo: se llama sw.css pero es JavaScript (ver sw.css).
+<Files "sw.css">
+    ForceType application/javascript
+</Files>
