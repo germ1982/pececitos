@@ -1,0 +1,181 @@
+==========================================================================
+ CÓMO PUBLICAR "EL RINCÓN DE LOS TESOROS"
+==========================================================================
+
+Es el mismo sistema que usás en el catering: un script sube por FTP solo
+lo que cambió y arma la configuración del sitio la primera vez.
+
+Esta carpeta (deploy/) queda SOLO EN TU PC. Nunca se sube al hosting.
+
+  publicar.php          el script que publica
+  sitios.ini            los datos de cada sitio (FTP, base, clave). Tiene
+                        contraseñas: no lo compartas ni lo subas a GitHub
+  sitios.example.ini    plantilla para armar sitios.ini
+  estado/<sitio>.json   lo que el script anota como ya subido
+
+Todos los comandos se corren desde la carpeta del proyecto y empiezan con
+"php". Si PowerShell no reconoce "php", usá la ruta completa:
+
+  C:\xampp\php\php.exe deploy/publicar.php ...
+
+
+--------------------------------------------------------------------------
+ 1. PREPARAR EL HOSTING (una vez)
+--------------------------------------------------------------------------
+
+En InfinityFree:
+
+  1. Creá el dominio o subdominio (por ejemplo tesoros.rf.gd).
+  2. Activá el certificado SSL (HTTPS) de ese dominio. SIN HTTPS la app
+     NO se puede instalar en el celular.
+  3. En "MySQL Databases" creá una base (por ejemplo
+     if0_XXXXXXX_tesoros).
+  4. En "Account Details" anotá: FTP Hostname, FTP Username, la contraseña
+     (es la misma para FTP y MySQL) y el MySQL Hostname (sqlXXX.infinityfree.com,
+     NO es "localhost").
+
+Necesita PHP 8.1 o más nuevo con la extensión gd.
+
+IMPORTANTE para una escuela: InfinityFree gratuito sirve para probar. Para
+usarlo con chicos de verdad conviene un hosting pago (sin límites de uso ni
+cortes) y tener la autorización de las familias.
+
+
+--------------------------------------------------------------------------
+ 2. ARMAR sitios.ini
+--------------------------------------------------------------------------
+
+Copiá sitios.example.ini como sitios.ini y completá el bloque [tesoros].
+Lo importante:
+
+  url          la dirección con https://
+  clave_sitio  la clave de INSTALACIÓN (se usa una sola vez, ver paso 4)
+  ftp_*        los datos de FTP
+  db_*         los datos de MySQL
+
+
+--------------------------------------------------------------------------
+ 3. SUBIR
+--------------------------------------------------------------------------
+
+  php deploy/publicar.php --simular      (mirá qué subiría; no sube nada)
+  php deploy/publicar.php tesoros       (publica)
+
+Son pocos archivos, así que no hace falta zip. Al terminar crea config.php en
+el sitio (solo si no existe) con la clave de instalación, una clave secreta al
+azar y los datos de MySQL.
+
+Las tablas se crean solas la primera vez que alguien abre el sitio.
+
+
+--------------------------------------------------------------------------
+ 4. PRIMERA VEZ: CREAR AL ADMINISTRADOR Y A LOS CHICOS
+--------------------------------------------------------------------------
+
+  1. Abrí  https://tu-sitio/instalar.php
+  2. Escribí la clave de instalación (la de «clave_sitio», o la que mostró el
+     script), elegí un usuario y una contraseña de administrador (8 o más
+     caracteres). Esa página SOLO funciona mientras no haya ningún admin:
+     hacelo enseguida después de publicar.
+  3. En el panel de administración, sección "Chicos", creá a cada chico:
+     apodo (NO nombres reales), avatar, color y una colección (por ejemplo
+     «Pescaditos», donde cada cosa es un «pez»). El sistema muestra el PIN de
+     4 números UNA sola vez: anotalo y dáselo a la familia. Si se pierde, se
+     cambia desde el panel.
+  4. Ajustes: poné el título del sitio y decidí si es público (cualquiera
+     ve las colecciones) o cerrado (solo ven los que entraron).
+
+
+--------------------------------------------------------------------------
+ 5. CÓMO USA LA APP CADA CHICO
+--------------------------------------------------------------------------
+
+  1. En su celular abrí Chrome y entrá a  https://tu-sitio/login.php
+  2. El chico toca su cara (avatar) y pone su PIN. El celular se acuerda por
+     un año. Si su cara no aparece (está oculto), entra con su apodo.
+  3. Menú de Chrome (los tres puntos) > "Instalar app" o "Agregar a la
+     pantalla principal". Aparece el ícono del pescadito y se abre a pantalla
+     completa, siempre en su espacio.
+
+Quién puede qué:
+  - Cualquiera (si el sitio es público): ver las colecciones y jugar.
+  - Cada chico: agregar y editar SOLO lo suyo.
+  - Administrador: editar todo, crear y ocultar chicos, cambiar PIN, cerrar
+    sesiones, ver la papelera (solo él devuelve o borra para siempre).
+
+Cuentos (historietas):
+  - El chico entra a «Mis cuentos» > «Escribir un cuento nuevo»: elige la plantilla
+    (estilo, cómo se acomodan las viñetas, forma de las fotos), le pone título y
+    arma las viñetas eligiendo una foto de SU colección y escribiendo (o dictando)
+    qué pasa. Puede subirlas, bajarlas, editarlas y borrarlas.
+  - La tapa, la dedicatoria, el índice (con el número de página de cada viñeta), los
+    créditos y la contratapa se arman SOLOS con lo que escribió.
+  - Un cuento nuevo es un borrador (solo lo ve su autor y el administrador). Al
+    «Publicar», lo puede leer cualquiera que pueda ver su espacio.
+  - En el libro (botón «Diseño») se elige también el tamaño de la hoja (A5, A4,
+    A5 horizontal, cuadrado) y el tamaño de la letra. Para la imprenta hay dos
+    opciones: «sangrado de 3 mm» y «completar a múltiplos de 4 páginas».
+  - «🖨 PDF» abre la impresión del navegador: en «Destino» elegir «Guardar como PDF»,
+    márgenes «Ninguno» y activar «Gráficos de fondo». El PDF sale a tamaño real,
+    con el texto como texto (no como imagen) y las fotos en la calidad que se
+    subieron (1600 px). Se lo puede llevar a una imprenta.
+  - «Compartir» manda el ENLACE del cuento (WhatsApp, mail, copiar). Para mandar el
+    PDF, se guarda con «🖨 PDF» y se adjunta.
+  - Los cuentos borrados van a la papelera del administrador.
+
+Para dictar los nombres por micrófono y para que lea los nombres en voz alta,
+Chrome pide permiso la primera vez: aceptá. Para que lea en español el
+teléfono necesita la voz de Google en español (Ajustes > Idioma > Salida de
+texto a voz).
+
+
+--------------------------------------------------------------------------
+ 6. ACTUALIZAR DESPUÉS DE CADA CAMBIO
+--------------------------------------------------------------------------
+
+  1. Probá el cambio en tu PC.
+  2. php deploy/publicar.php --simular
+  3. php deploy/publicar.php tesoros
+  4. En el celular, cerrá y volvé a abrir la app (a veces hace falta
+     recargar una vez para tomar la versión nueva).
+
+El script compara una huella (md5) de cada archivo con deploy/estado/ y sube
+SOLO lo que cambió. Nunca toca en el sitio: config.php, la base de datos y las
+fotos (carpeta data/). Por eso podés publicar sin perder nada de los chicos.
+
+Opciones:
+  --simular   muestra qué subiría, sin subir.
+  --todo      vuelve a subir todo (si un sitio quedó desactualizado).
+  SITIOS_INI=otro.ini   usa otro archivo de sitios (pruebas).
+  Para probar en tu PC sin FTP:  ftp_host = "local:C:/carpeta"
+
+
+--------------------------------------------------------------------------
+ 7. PROBLEMAS CONOCIDOS
+--------------------------------------------------------------------------
+
+"could not find driver" o error de base al abrir el sitio
+   El sitio no tiene bien los datos de MySQL, o usa SQLite y el hosting no lo
+   permite. Revisá db_* en sitios.ini, borrá config.php del hosting y corré
+   php deploy/publicar.php tesoros  (lo vuelve a crear).
+
+"SQLSTATE[HY000] [2002]"
+   db_host dice localhost. Tiene que ser el sqlXXX.infinityfree.com del panel.
+
+Un chico olvidó su PIN, o dice "demasiados intentos"
+   Panel > Chicos > su nombre > "Cambiar PIN". Eso también le abre la
+   puerta de nuevo (5 errores seguidos bloquean 10 minutos).
+
+Se me perdió la contraseña del administrador
+   Borrá la fila del admin en phpMyAdmin (tabla users, role = admin) y volvé
+   a abrir instalar.php. No se pierde ningún chico ni ninguna foto.
+
+Las fotos no se suben (error al guardar)
+   Verificá que la carpeta data/ del hosting se pueda escribir (permisos 755 o
+   775) y que PHP tenga gd.
+
+No aparece "Instalar app"
+   Falta HTTPS (paso 1.2) o hay que abrir primero app.php.
+
+Corrí "deploy/publicar.php" y se abrió el archivo en el editor
+   Falta "php" adelante:  php deploy/publicar.php

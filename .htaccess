@@ -1,0 +1,6 @@
+Options -Indexes
+
+# Archivos internos: nadie los abre directo desde el navegador
+<FilesMatch "^(config|lib)\.php$">
+    Require all denied
+</FilesMatch>

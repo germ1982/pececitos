@@ -1,0 +1,8 @@
+# Cada sitio tiene su config.php (se arma con deploy/publicar.php); acá hay claves
+config.php
+# Base de datos y fotos de los chicos: nunca al repositorio
+data/*
+!data/.htaccess
+# Datos de FTP/base de cada sitio y lo que ya se subió
+deploy/sitios.ini
+deploy/estado/
