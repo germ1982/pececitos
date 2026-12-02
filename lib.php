@@ -512,10 +512,16 @@ function save_photo(array $f): string {
         IMAGETYPE_WEBP => imagecreatefromwebp($f['tmp_name']),
         default        => throw new RuntimeException('Formato no permitido'),
     };
-    $src  = fit($src, 1600);
+    // Si el celular dejó la foto "acostada" con una marca EXIF, se endereza antes de borrarla
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $ori   = (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+        $angle = [3 => 180, 6 => -90, 8 => 90][$ori] ?? 0;
+        if ($angle !== 0 && ($rot = imagerotate($src, $angle, 0)) !== false) $src = $rot;
+    }
+    $src  = fit($src, 1280);
     $name = bin2hex(random_bytes(8));
-    imagejpeg($src, IMG_DIR . "/$name.jpg", 85);
-    imagejpeg(fit($src, 480), IMG_DIR . "/t_$name.jpg", 80);
+    imagejpeg($src, IMG_DIR . "/$name.jpg", 80);
+    imagejpeg(fit($src, 400), IMG_DIR . "/t_$name.jpg", 75);
     return $name;
 }
 

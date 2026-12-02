@@ -24,14 +24,14 @@ const qPut = o => q('readwrite', s => s.put(o));
 const qDel = k => q('readwrite', s => s.delete(k));
 
 /* ---------- utilidades (toast y voz están en common.js) ---------- */
-async function shrink(file, max = 1600) {
+async function shrink(file, max = 1280) {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
     const r = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * r);
     c.height = Math.round(bmp.height * r);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+    return new Promise(res => c.toBlob(res, 'image/jpeg', 0.8));
 }
 
 async function post(fields, blob) {
