@@ -74,7 +74,7 @@ page_head($u['nick'] . ' · ' . site_title());
 <?php
 $any = false;
 foreach ($cols as $c):
-    $st = $db->prepare('SELECT id, title, file FROM items WHERE user_id = ? AND collection_id = ? AND deleted_at IS NULL ORDER BY id DESC');
+    $st = $db->prepare('SELECT id, title, file, color, pattern, size, kind FROM items WHERE user_id = ? AND collection_id = ? AND deleted_at IS NULL ORDER BY id DESC');
     $st->execute([$u['id'], $c['id']]);
     $items = $st->fetchAll();
     if (!$items && count($cols) > 1) continue;
@@ -92,7 +92,7 @@ foreach ($cols as $c):
                 <div class="t <?= $r['title'] === '' ? 'empty' : '' ?>"><?= $r['title'] === '' ? 'sin nombre' : h($r['title']) ?></div>
             </button>
             <?php if ($canEdit): ?>
-                <a class="editbtn" href="app.php?<?= $isAdmin ? 'u=' . (int)$u['id'] . '&' : '' ?>edit=<?= (int)$r['id'] ?>" aria-label="Editar" title="Editar">✏️</a>
+                <button type="button" class="editbtn" aria-label="Editar" title="Editar" data-id="<?= (int)$r['id'] ?>" data-file="<?= h($r['file']) ?>" data-title="<?= h($r['title']) ?>" data-color="<?= h($r['color']) ?>" data-pattern="<?= h($r['pattern']) ?>" data-size="<?= h($r['size']) ?>" data-kind="<?= h($r['kind']) ?>">✏️</button>
             <?php endif; ?>
             </div>
         <?php endforeach; ?>
@@ -105,6 +105,22 @@ foreach ($cols as $c):
 <dialog id="viewer" class="viewer">
     <figure><img id="vimg" alt=""><figcaption><span id="vcap"></span> <button class="mic speak" id="vspeak" type="button" aria-label="Escuchar">🔊</button></figcaption></figure>
 </dialog>
+
+<?php if ($canEdit): ?>
+<dialog id="quickEdit">
+    <img class="preview" id="qImg" alt="">
+    <div class="row">
+        <input type="text" id="qTitle" placeholder="¿Cómo se llama?" maxlength="120" autocomplete="off">
+        <button class="mic" type="button" data-mic="qTitle" hidden aria-label="Hablar">🎤</button>
+        <button class="mic speak" type="button" id="qSpeak" aria-label="Escuchar el nombre">🔊</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+        <button class="btn sea small" id="qSave" type="button">Guardar</button>
+        <button class="btn danger small" id="qTrash" type="button">🗑 Borrar</button>
+        <button class="btn ghost small" id="qClose" type="button">Cerrar</button>
+    </div>
+</dialog>
+<?php endif; ?>
 
 <script src="common.js"></script>
 <script>
@@ -122,6 +138,44 @@ document.getElementById('vspeak').addEventListener('click', e => {
     speak(document.getElementById('vcap').textContent);
 });
 dlg.addEventListener('click', () => { stopSpeaking(); dlg.close(); });
+<?php if ($canEdit): ?>
+(() => {                                           // editar el nombre sin salir de esta página
+    const qd = document.getElementById('quickEdit');
+    let cur = null;
+    document.querySelectorAll('.editbtn').forEach(b => b.addEventListener('click', () => {
+        cur = b;
+        document.getElementById('qImg').src = 'img.php?f=' + b.dataset.file;
+        document.getElementById('qTitle').value = b.dataset.title;
+        qd.showModal();
+    }));
+    attachDictation(qd);
+    const send = async fields => {
+        const fd = new FormData();
+        for (const k in fields) fd.append(k, fields[k]);
+        const r = await fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.error) throw new Error(j.error || 'error');
+    };
+    document.getElementById('qSpeak').addEventListener('click', () => speak(document.getElementById('qTitle').value));
+    document.getElementById('qClose').addEventListener('click', () => { stopSpeaking(); qd.close(); });
+    document.getElementById('qSave').addEventListener('click', async () => {
+        const d = cur.dataset, title = document.getElementById('qTitle').value.trim();
+        try {
+            await send({ action: 'update', id: d.id, title, color: d.color, pattern: d.pattern, size: d.size, kind: d.kind });
+            const card = cur.parentElement.querySelector('.card'), t = card.querySelector('.t');
+            d.title = title; card.dataset.title = title;
+            t.textContent = title || 'sin nombre'; t.classList.toggle('empty', !title);
+            qd.close();
+            toast('¡Guardado!');
+        } catch (e) { toast('No se pudo guardar'); }
+    });
+    document.getElementById('qTrash').addEventListener('click', async () => {
+        if (!confirm('¿Borrar esta cosa? Va a la papelera.')) return;
+        try { await send({ action: 'trash', id: cur.dataset.id }); location.reload(); }
+        catch (e) { toast('No se pudo borrar'); }
+    });
+})();
+<?php endif; ?>
 </script>
 </body>
 </html>

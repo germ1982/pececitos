@@ -453,7 +453,4 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.css').cat
 load().then(() => {
     flush();
     if (location.hash === '#presentacion') openProfile();
-    const want = +new URLSearchParams(location.search).get('edit');     // viene del botón «Editar» de la página del chico
-    const it = want && serverItems.find(f => f.id === want);
-    if (it) { currentCol = it.collection_id; renderColBar(); render(); openEdit(it); }
 });
