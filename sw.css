@@ -1,12 +1,12 @@
 // OJO: este archivo es JavaScript (el service worker) pero se llama sw.css a propósito: InfinityFree solo deja pasar
 // sin cookies los archivos estáticos .css/.png, y el navegador pide el service worker sin cookies. El .htaccess le
 // pone el tipo application/javascript. No lo renombres a .js. (Ver deploy/LEEME.txt)
-const V = 'pececitos-v13';
+const V = 'pececitos-v14';
 const SHELL = ['style.css', 'common.js', 'app.js', 'games.js', 'icon-192.png'];
 
 // Solo se guarda para uso sin internet lo que lo necesita. El panel de administración, el login y el
 // instalador NUNCA se guardan (pueden mostrar PINs recién creados).
-const STATIC = /\/(style\.css|book\.css|common\.js|app\.js|games\.js|book\.js|editor\.js|pwa\.js|icon-\d+\.png|manifest\.css)$/;
+const STATIC = /\/(style\.css|book\.css|common\.js|app\.js|itemedit\.js|games\.js|book\.js|editor\.js|pwa\.js|icon-\d+\.png|manifest\.css)$/;
 const PAGES = /(\/|\/(app|games|index|kid|cuentos|cuento)\.php)$/;
 function cacheable(url) {
     if (STATIC.test(url.pathname) || PAGES.test(url.pathname)) return true;

@@ -24,16 +24,6 @@ const qPut = o => q('readwrite', s => s.put(o));
 const qDel = k => q('readwrite', s => s.delete(k));
 
 /* ---------- utilidades (toast y voz están en common.js) ---------- */
-async function shrink(file, max = 1280) {
-    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const r = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * r);
-    c.height = Math.round(bmp.height * r);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise(res => c.toBlob(res, 'image/jpeg', 0.8));
-}
-
 async function post(fields, blob) {
     const fd = new FormData();
     for (const k in fields) fd.append(k, fields[k]);
@@ -208,96 +198,8 @@ $('#newSave').addEventListener('click', async () => {
     nextPhoto();                 // si eligió varias, sigue con la próxima
 });
 
-/* ---------- editar una foto ---------- */
-let current = null;
-const picked = { color: '', pattern: '', size: '' };
-
-// botones para elegir color / dibujo / tamaño; tocar el que ya está elegido lo desmarca
-function buildChips(attr, boxId, values, isColor) {
-    const box = document.getElementById(boxId);
-    box.replaceChildren();
-    for (const v of Object.keys(values)) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip' + (isColor ? ' swatch' : '') + (picked[attr] === v ? ' sel' : '');
-        b.dataset.v = v;
-        b.setAttribute('aria-label', labelOf(attr, v));
-        if (isColor) b.style.background = values[v]; else b.textContent = values[v];
-        b.addEventListener('click', () => {
-            picked[attr] = picked[attr] === v ? '' : v;
-            box.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.v === picked[attr]));
-            if (picked[attr]) speak(labelOf(attr, v));
-        });
-        box.append(b);
-    }
-}
-
-function openEdit(f) {
-    current = f;
-    picked.color = f.color || ''; picked.pattern = f.pattern || ''; picked.size = f.size || '';
-    $('#editImg').src = 'img.php?f=' + f.file;
-    $('#editTitle').value = f.title;
-    $('#editKind').value = f.kind || '';
-    buildChips('color', 'optColor', COLORS, true);
-    buildChips('pattern', 'optPattern', PATTERNS, false);
-    buildChips('size', 'optSize', SIZES, false);
-    const sel = $('#editCol');
-    sel.replaceChildren();
-    for (const c of collections) {
-        const o = document.createElement('option');
-        o.value = c.id; o.textContent = c.icon + ' ' + c.name; o.selected = c.id === f.collection_id;
-        sel.append(o);
-    }
-    $('#editColLbl').hidden = sel.hidden = collections.length < 2;
-    $('#editDlg').showModal();
-    if (f.title) speak(f.title);          // al tocar, dice el nombre
-}
-$('#editSpeak').addEventListener('click', () => {
-    const t = $('#editTitle').value.trim();
-    if (!t) { toast('Todavía no tiene nombre'); return; }
-    if (!speak(t)) toast('Este teléfono no tiene voz');
-});
-$('#editClose').addEventListener('click', () => { stopSpeaking(); $('#editDlg').close(); });
-
-$('#editSave').addEventListener('click', async () => {
-    if (!current || needOnline()) return;
-    try {
-        await post({
-            action: 'update', id: current.id, title: $('#editTitle').value.trim(),
-            color: picked.color, pattern: picked.pattern, size: picked.size, kind: $('#editKind').value.trim(),
-            collection_id: $('#editCol').value || current.collection_id,
-        });
-        $('#editDlg').close();
-        stopSpeaking();
-        toast('<span class="swim">🐟</span> ¡Cambiado!');
-        load();
-    } catch (e) { toast('No se pudo guardar'); }
-});
-
-async function replacePhoto(input) {
-    const f = input.files[0];
-    input.value = '';
-    if (!f || !current || needOnline()) return;
-    try {
-        await post({ action: 'photo', id: current.id }, await shrink(f));
-        $('#editDlg').close();
-        toast('<span class="swim">🐟</span> ¡Foto nueva!');
-        load();
-    } catch (err) { toast('No se pudo cambiar la foto'); }
-}
-$('#editFile').addEventListener('change', e => replacePhoto(e.target));
-$('#editFileGal').addEventListener('change', e => replacePhoto(e.target));
-
-$('#editTrash').addEventListener('click', async () => {
-    if (!current || needOnline()) return;
-    if (!confirm('¿Borrar esto?')) return;
-    try {
-        await post({ action: 'trash', id: current.id });
-        $('#editDlg').close();
-        toast('Se fue a la papelera');
-        load();
-    } catch (e) { toast('No se pudo borrar'); }
-});
+/* ---------- editar una foto: el diálogo es de itemedit.js ---------- */
+const openEdit = f => ItemEdit.open(f, collections, load);
 
 /* ---------- nueva o editar colección ---------- */
 let editingCol = null, colIcon = '⭐';

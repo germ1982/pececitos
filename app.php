@@ -62,37 +62,7 @@ page_head('Mi espacio · ' . site_title(), ['pwa' => true]);
 </dialog>
 
 <!-- editar una foto -->
-<dialog id="editDlg">
-    <img class="preview" id="editImg" alt="">
-    <div class="row">
-        <input type="text" id="editTitle" placeholder="¿Cómo se llama?" maxlength="120" autocomplete="off">
-        <button class="mic" type="button" data-mic="editTitle" hidden aria-label="Hablar">🎤</button>
-        <button class="mic speak" type="button" id="editSpeak" aria-label="Escuchar el nombre">🔊</button>
-    </div>
-    <div class="attrs">
-        <div class="lbl">Color</div>
-        <div class="opts" id="optColor"></div>
-        <div class="lbl">Dibujo</div>
-        <div class="opts" id="optPattern"></div>
-        <div class="lbl">Tamaño</div>
-        <div class="opts" id="optSize"></div>
-        <div class="lbl">Tipo</div>
-        <input type="text" id="editKind" placeholder="Inventá el tipo (ej: payaso)" maxlength="40" autocomplete="off">
-        <div class="lbl" id="editColLbl">Colección</div>
-        <select id="editCol" class="selbox"></select>
-    </div>
-    <div class="row">
-        <button class="btn sea small" id="editSave">Guardar</button>
-        <label class="btn ghost small" for="editFile">📷 Sacar otra</label>
-        <input type="file" id="editFile" accept="image/*" capture="environment" hidden>
-        <label class="btn ghost small" for="editFileGal">🖼 Del teléfono</label>
-        <input type="file" id="editFileGal" accept="image/*" hidden>
-    </div>
-    <div class="row end">
-        <button class="btn danger small" id="editTrash">🗑 Borrar</button>
-        <button class="btn ghost small" id="editClose">Cerrar</button>
-    </div>
-</dialog>
+<?= edit_dialog() ?>
 
 <!-- nueva o editar colección -->
 <dialog id="colDlg">
@@ -136,13 +106,13 @@ page_head('Mi espacio · ' . site_title(), ['pwa' => true]);
     </div>
 </dialog>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.PV = <?= json_encode([
     'uid'     => $uid,
     'emojis'  => AVATAR_EMOJIS,
     'profile' => ['like' => $u['bio_like'], 'fav' => (int)$u['bio_fav'], 'color' => $u['bio_color'], 'msg' => $u['bio_msg']],
 ], JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="common.js"></script>
+<script src="itemedit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

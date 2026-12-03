@@ -462,6 +462,44 @@ function page_head(string $title, array $o = []): void {
     echo '</head><body class="' . h($o['body'] ?? '') . '">';
 }
 
+/** El diálogo para editar una foto (lo maneja itemedit.js). Lo usan app.php y kid.php. */
+function edit_dialog(): string {
+    return <<<'HTML'
+<dialog id="editDlg">
+    <img class="preview" id="editImg" alt="">
+    <div class="row">
+        <input type="text" id="editTitle" placeholder="¿Cómo se llama?" maxlength="120" autocomplete="off">
+        <button class="mic" type="button" data-mic="editTitle" hidden aria-label="Hablar">🎤</button>
+        <button class="mic speak" type="button" id="editSpeak" aria-label="Escuchar el nombre">🔊</button>
+    </div>
+    <div class="attrs">
+        <div class="lbl">Color</div>
+        <div class="opts" id="optColor"></div>
+        <div class="lbl">Dibujo</div>
+        <div class="opts" id="optPattern"></div>
+        <div class="lbl">Tamaño</div>
+        <div class="opts" id="optSize"></div>
+        <div class="lbl">Tipo</div>
+        <input type="text" id="editKind" placeholder="Inventá el tipo (ej: payaso)" maxlength="40" autocomplete="off">
+        <div class="lbl" id="editColLbl">Colección</div>
+        <select id="editCol" class="selbox"></select>
+    </div>
+    <div class="row">
+        <button class="btn sea small" id="editSave">Guardar</button>
+        <label class="btn ghost small" for="editFile">📷 Sacar otra</label>
+        <input type="file" id="editFile" accept="image/*" capture="environment" hidden>
+        <label class="btn ghost small" for="editFileGal">🖼 Del teléfono</label>
+        <input type="file" id="editFileGal" accept="image/*" hidden>
+    </div>
+    <div class="row end">
+        <button class="btn danger small" id="editTrash">🗑 Borrar</button>
+        <button class="btn ghost small" id="editClose">Cerrar</button>
+    </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+HTML;
+}
+
 /** Pie de página con el crédito de G.E.R.M. (mismo enlace que el sitio del catering). $nav = accesos rápidos. */
 function site_footer(bool $nav = true): string {
     $links = '';
