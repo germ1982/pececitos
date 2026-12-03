@@ -1,6 +1,34 @@
 'use strict';
 /* Cosas compartidas: voz, avisos y nombres de las características de los peces. */
 
+/* Dentro de la app de Android (carpeta android/) la ventana no trae voz, dictado, imprimir ni compartir:
+ * se los pide a la app por «AndroidApp». En un navegador común este bloque no hace nada. */
+(() => {
+    const app = window.AndroidApp;
+    if (!app) return;
+    const put = (obj, name, value) => Object.defineProperty(obj, name, { value, configurable: true, writable: true });
+    put(window, 'SpeechSynthesisUtterance', function (text) { this.text = text; this.rate = 1; });
+    put(window, 'speechSynthesis', {
+        getVoices: () => [],
+        addEventListener: () => { },
+        cancel: () => app.stopSpeaking(),
+        speak: u => app.speak(String(u.text), Number(u.rate) || 1),
+    });
+    let listening = null;
+    put(window, 'SpeechRecognition', function () {
+        this.start = () => { listening = this; app.listen(); };
+    });
+    window.androidHeard = text => {                      // lo llama la app al terminar el dictado
+        const rec = listening;
+        listening = null;
+        if (!rec) return;
+        if (text && rec.onresult) rec.onresult({ results: [[{ transcript: text }]] });
+        if (rec.onend) rec.onend();
+    };
+    put(window, 'print', () => app.print(document.title));
+    put(navigator, 'share', d => { app.share([d.text, d.url].filter(Boolean).join('\n')); return Promise.resolve(); });
+})();
+
 const COLORS = {
     rojo: '#e53935', naranja: '#fb8c00', amarillo: '#fdd835', verde: '#43a047', azul: '#1e88e5',
     violeta: '#8e24aa', rosa: '#f06292', marron: '#8d6e63', negro: '#263238', blanco: '#ffffff',

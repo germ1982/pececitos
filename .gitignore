@@ -6,3 +6,6 @@ data/*
 # Datos de FTP/base de cada sitio y lo que ya se subió
 deploy/sitios.ini
 deploy/estado/
+
+# App de Android: lo compilado no va al repositorio
+android/build/

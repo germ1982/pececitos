@@ -25,7 +25,7 @@ const ESTADO = __DIR__ . '/estado';
 
 // Lo que NO va a los sitios
 const EXCLUIR = [
-    '#^deploy/#', '#^\.git#', '#(^|/)\.gitignore$#', '#^README\.md$#',
+    '#^deploy/#', '#^android/#','#^\.git#', '#(^|/)\.gitignore$#', '#^README\.md$#',
     '#^config(\.example)?\.php$#',     // cada sitio tiene el suyo (se arma solo la primera vez)
     '#^data/(?!\.htaccess$)#',         // base de datos y fotos viven en el servidor
 ];
