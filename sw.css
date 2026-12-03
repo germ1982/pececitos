@@ -1,7 +1,7 @@
 // OJO: este archivo es JavaScript (el service worker) pero se llama sw.css a propósito: InfinityFree solo deja pasar
 // sin cookies los archivos estáticos .css/.png, y el navegador pide el service worker sin cookies. El .htaccess le
 // pone el tipo application/javascript. No lo renombres a .js. (Ver deploy/LEEME.txt)
-const V = 'pececitos-v10';
+const V = 'pececitos-v11';
 const SHELL = ['style.css', 'common.js', 'app.js', 'games.js', 'icon-192.png'];
 
 // Solo se guarda para uso sin internet lo que lo necesita. El panel de administración, el login y el

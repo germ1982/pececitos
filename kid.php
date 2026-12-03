@@ -86,10 +86,15 @@ foreach ($cols as $c):
     <?php else: ?>
         <section class="grid">
         <?php foreach ($items as $r): ?>
+            <div class="cardwrap">
             <button class="card" data-full="img.php?f=<?= h($r['file']) ?>" data-title="<?= h($r['title']) ?>">
                 <img loading="lazy" src="img.php?f=<?= h($r['file']) ?>&t=1" alt="<?= h($r['title'] ?: 'Sin nombre') ?>">
                 <div class="t <?= $r['title'] === '' ? 'empty' : '' ?>"><?= $r['title'] === '' ? 'sin nombre' : h($r['title']) ?></div>
             </button>
+            <?php if ($canEdit): ?>
+                <a class="editbtn" href="app.php?<?= $isAdmin ? 'u=' . (int)$u['id'] . '&' : '' ?>edit=<?= (int)$r['id'] ?>" aria-label="Editar">✏️ Editar</a>
+            <?php endif; ?>
+            </div>
         <?php endforeach; ?>
         </section>
     <?php endif; ?>
