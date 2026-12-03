@@ -92,7 +92,7 @@ foreach ($cols as $c):
                 <div class="t <?= $r['title'] === '' ? 'empty' : '' ?>"><?= $r['title'] === '' ? 'sin nombre' : h($r['title']) ?></div>
             </button>
             <?php if ($canEdit): ?>
-                <a class="editbtn" href="app.php?<?= $isAdmin ? 'u=' . (int)$u['id'] . '&' : '' ?>edit=<?= (int)$r['id'] ?>" aria-label="Editar">✏️ Editar</a>
+                <a class="editbtn" href="app.php?<?= $isAdmin ? 'u=' . (int)$u['id'] . '&' : '' ?>edit=<?= (int)$r['id'] ?>" aria-label="Editar" title="Editar">✏️</a>
             <?php endif; ?>
             </div>
         <?php endforeach; ?>

@@ -41,8 +41,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
 .card .t { padding: 10px 14px 14px; font-weight: 600; min-height: 3.2em; overflow-wrap: anywhere; }
 .cardwrap { position: relative; }
 .cardwrap .card { width: 100%; height: 100%; }
-.cardwrap .card .t { padding-right: 84px; }
-.editbtn { position: absolute; right: 8px; bottom: 8px; background: var(--accent, #ff8f3f); color: #fff; font-weight: 700; font-size: .85rem; padding: 6px 10px; border-radius: 999px; text-decoration: none; }
+.cardwrap .card .t { padding-right: 56px; text-align: left; }
+.editbtn { position: absolute; right: 8px; bottom: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; background: #fff3e0; border: 2px solid var(--accent, #ff8f3f); border-radius: 50%; text-decoration: none; font-size: 1.1rem; line-height: 1; }
 .card .t.empty { color: var(--soft); font-weight: 400; font-style: italic; }
 .card.pending { outline: 3px dashed var(--accent); outline-offset: -3px; }
 .badge { font-size: 13px; color: var(--accent); font-weight: 700; padding: 0 14px 10px; }
